@@ -165,7 +165,7 @@
     if(s.control_reference_error)$('control-mode-help').textContent=s.control_reference_error;
     else if(s.control_reference && s.mode!=='pitch_stick')$('control-mode-help').textContent=s.mode==='position'?
       '仅位置模式：松开按键后短按 A 授权；不跟随手柄旋转，扳机使用已保存的夹爪默认开度。':s.control_reference.hand_required?
-      '机械臂参考已保存。进入透视，把手柄竖直并松开握持键和扳机，短按 A 只记录竖直参考，不授权、不使能电机。':
+      '电机接管完成后，进入透视，把手柄竖直并松开握持键和扳机，短按一次 A 记录参考并授权。':
       (s.pose_policy==='balanced'?'位置、翻滚、俯仰、偏航共同求解；五轴无法全部满足时允许位置与朝向折中。':
        '旋转与俯仰按已记录的竖直参考跟随，位置优先。')+'松握持不会重置朝向；'+(s.gripper_mode==='toggle'?'扣一下扳机抓取，松开仍保持，再扣一下张开；握持键只控制位置与朝向。':'扳机松开回到已保存开度，按到底闭合。');
     if(s.pose_policy==='split_roll' && s.mode==='pose' && !s.control_reference_error && !(s.control_reference && s.control_reference.hand_required))

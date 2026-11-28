@@ -46,9 +46,9 @@
       stopped?(status.reason || '松开握持键和扳机，短按 A 重置；真机故障会先检查反馈与供电'):
       hardware && hardware.fault?hardware.fault:
       preparing && !stopped?preparation.message:
-      handRequired && !stopped?'手柄竖直、松开握持和扳机，短按 A 只记录参考':
       hardware && !hardware.ready?(hardware.fault || (hardware.is_virtual?'先在电脑启动虚拟演示或接管虚拟舵机':!hardware.calibrated?'电脑尚未加载有效标定，请检查接管向导':!hardware.feedback_valid?'电机反馈无效，请在电脑检查电源与连接':'已加载标定：在电脑确认工位并按当前姿态接管电机')):
       !controls.valid?'右手柄位置未就绪，请拿到头显前方唤醒':
+      handRequired?'手柄竖直、松开握持和扳机，短按一次 A 授权':
       !armed && moving?'指令已保持，舵机正在减速；稳定后再授权':
       !armed?'松开握持键和扳机，再短按A授权':
       status.thermal_pause?'温度单点待核验，保持中；有效反馈恢复后自动继续':

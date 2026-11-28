@@ -503,16 +503,23 @@ class PhysicalArm:
             # deadline-sensitive first hand movement.
             from .mink_pose import CoupledPoseIK
             self.coupled_pose_solver=CoupledPoseIK(self.model,self.kinematics.site)
+        self._configure_workspace()
+        self.worker.start()
+
+    def _configure_workspace(self):
         self.workspace_entry=None
+        self.command_work_min=self.work_min
+        self.command_work_max=self.work_max
         if self.control_reference and self.control_reference.data.get('workspace_auto_entry',False):
             from .workspace_entry import WorkspaceEntry
-            margin=float(self.control_reference.data.get('workspace_margin_m',.015))
+            data=self.control_reference.data
+            margin=float(data.get('workspace_margin_m',.015))
             self.command_work_min=self.work_min+margin;self.command_work_max=self.work_max-margin
-            ready_margin=float(self.control_reference.data.get('workspace_ready_margin_m',margin))
-            entry_margin=float(self.control_reference.data.get('workspace_entry_margin_m',max(margin+.010,ready_margin+.005)))
-            lead=self.control_reference.data.get('workspace_entry_lead_counts',24)
-            self.workspace_entry=WorkspaceEntry(self,margin=ready_margin,entry_margin=entry_margin,lead_counts=lead)
-        self.worker.start()
+            ready_margin=float(data.get('workspace_ready_margin_m',margin))
+            entry_margin=float(data.get('workspace_entry_margin_m',max(margin+.010,ready_margin+.005)))
+            lead=data.get('workspace_entry_lead_counts',24)
+            self.workspace_entry=WorkspaceEntry(self,margin=ready_margin,entry_margin=entry_margin,lead_counts=lead,
+                                                auto_enable=data.get('workspace_enable_on_startup',True))
 
     def poll(self):
         snap=self.worker.snapshot();self.feedback_valid=False
@@ -685,7 +692,8 @@ class PhysicalArm:
             robot_raw=[int(v) for v in snap['raw']],robot_q_rad=q[:5].tolist(),robot_rotation=rotation.tolist(),
             gripper_neutral=float(q[5]),hand_reference=None,orientation_mapping='pointing_roll',
             wrist_offset_m=[0,0,0],pose_policy='split_roll',pose_orientation_length_m=.2,
-            workspace_auto_entry=True,workspace_margin_m=.010,workspace_ready_margin_m=.015,
+            workspace_auto_entry=True,workspace_enable_on_startup=False,
+            workspace_margin_m=.010,workspace_ready_margin_m=.015,
             workspace_entry_margin_m=.020,workspace_entry_lead_counts=80,tool_roll_adjustment_deg=0,
             gripper_mode='toggle',captured_at=time.strftime('%Y-%m-%dT%H:%M:%S%z'))
         reference=ControlReference(reference_data,self.reference_path)
@@ -696,6 +704,7 @@ class PhysicalArm:
         self.confirmed_supply=self.worker.bus.supply_version
         self.limits=profile.limits.copy();self.kinematics.limits=self.limits.copy()
         self.control_reference=reference;self.control_reference_error=None
+        self._configure_workspace()
         self.reference_view=False;self.feedback_valid=True;self.q=q.copy();self.calibration_error=None
         self.commission.recording=False
 

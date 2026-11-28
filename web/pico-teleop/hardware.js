@@ -73,7 +73,7 @@
       if(h.workspace_preparation && !h.fault)$('hardware-message').textContent=h.workspace_preparation.message;
       if(virtual)$('commission-help').textContent='演示可重复运行，结束后保持停止状态。虚拟响应只用于检查软件流程，不代表实机速度或负载表现。';
       else $('commission-help').textContent=torqueOff?'六轴扭矩使能已关闭，可手动调整机械臂。调整后重新核对工位，再按当前姿态接管；接管会从当前姿态开始。':'点击「一键下电」会关闭六个舵机的扭矩使能并核对反馈；机械臂可能在重力下下落，请先托住关节。接管会从当前姿态开始，不自动回零。';
-      if(h.workspace_preparation)$('commission-help').textContent='已开启自动进入工作区：启动后接管并进入最近可达的区内位置，完成后可用 A 授权。遥操作保留边界缓冲；B 停止会取消自动准备，不会自行重新启动。';
+      if(h.workspace_preparation && !torqueOff)$('commission-help').textContent='接管后，机械臂会从当前姿态进入最近可达的工作区，完成后可用 A 授权。B 停止会取消自动准备。';
       $('hardware-data').textContent=[`${h.port} ｜反馈年龄 ${h.feedback_age_ms==null?'无反馈':h.feedback_age_ms+'ms'}`,
         '原始位置：'+JSON.stringify(h.raw),'供电原始值：'+JSON.stringify(h.voltage_raw),
         '已核验温度 / ℃：'+JSON.stringify(h.validated_temperature),

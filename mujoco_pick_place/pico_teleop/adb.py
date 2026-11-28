@@ -4,6 +4,7 @@ import contextlib
 from collections import deque
 import json
 import os
+from pathlib import Path
 import re
 import shutil
 import subprocess
@@ -83,7 +84,8 @@ class AdbAssistant:
         if browser_package not in (None,'com.igalia.wolvic','com.pico.browser'):raise ValueError('头显浏览器包名未经验证')
         self.browser_package=browser_package
         self.url, self.port = headset_url, port
-        self.executable = shutil.which('adb')
+        bundled = Path(__file__).resolve().parents[2] / 'artifacts/pico-teleop/tools/platform-tools/adb.exe'
+        self.executable = str(bundled) if bundled.is_file() else shutil.which('adb')
         self.runner = runner or self._invoke
         self.available = runner is not None or self.executable is not None
         self.devices = []
@@ -187,7 +189,7 @@ class AdbAssistant:
     async def poll(self, *, source_connected=False):
         generation=self.generation
         if not self.available:
-            self._set('missing_adb','未找到 ADB。安装 Android Platform Tools 后重新启动调试台。')
+            self._set('missing_adb','PICO USB 工具未安装成功。恢复网络后重新运行启动脚本，自动重试安装。')
             return
         code,output = await self.runner(['devices','-l'])
         if generation!=self.generation:return

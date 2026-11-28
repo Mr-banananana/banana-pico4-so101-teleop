@@ -28,6 +28,7 @@ class ControlReference:
             length=float(data.get('pose_orientation_length_m',.2))
             if not np.isfinite(length) or not .01<=length<=1:raise ValueError('invalid pose task length')
             if type(data.get('workspace_auto_entry',False)) is not bool:raise ValueError('invalid automatic entry policy')
+            if type(data.get('workspace_enable_on_startup',True)) is not bool:raise ValueError('invalid startup enable policy')
             margin=float(data.get('workspace_margin_m',.015))
             if not np.isfinite(margin) or not .005<=margin<=.04:raise ValueError('invalid workspace margin')
             ready_margin=float(data.get('workspace_ready_margin_m',margin))

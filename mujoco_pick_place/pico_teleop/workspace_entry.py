@@ -6,8 +6,9 @@ from .workspace_geometry import nearest_entry_plan
 
 
 class WorkspaceEntry:
-    def __init__(self,arm,margin=.015,entry_margin=.025,lead_counts=24):
+    def __init__(self,arm,margin=.015,entry_margin=.025,lead_counts=24,*,auto_enable=True):
         self.arm=arm;self.margin=margin;self.entry_margin=entry_margin
+        self.auto_enable=auto_enable
         self.lead_counts=min(lead_counts,MOTION.raw_tracking_limit_counts-4)
         self.hard_lead_counts=self.lead_counts+4
         self.settle_counts=(min(self.lead_counts,max(MOTION.stationary_tolerance_counts,32))
@@ -129,6 +130,9 @@ class WorkspaceEntry:
             self.running=False;self._token=None;self.plan=None
             self.state='waiting';self.message='温度待核验，自动进入保持中';return True
         if not w.enabled:
+            if not self.auto_enable:
+                self.state='waiting';self.message='请在电脑确认工位并接管电机'
+                return False
             self.state='enabling';self.message='自动接管当前姿态，准备进入工作区'
             if now-self._enable_at>.25:
                 a.control('hardware_enable',{'workcell_verified':True});self._enable_at=now

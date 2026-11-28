@@ -210,10 +210,9 @@ class TeleopController:
     def arm(self, now):
         f = self.latest
         if self.physical:
+            self._refresh_control_reference()
             error=getattr(self.backend,'control_reference_error',None)
             if error:raise ValueError(error)
-            if self.mode=='pose' and self.control_reference and self.control_reference.pending:
-                raise ValueError('将手柄竖直、松开握持键和扳机，短按 A 只记录参考；之后再授权')
             if not self.backend.ready:raise ValueError('真机未就绪：先完成标定、接管电机并等待有效反馈')
             entry=getattr(self.backend,'workspace_entry',None)
             if entry is not None and entry.state!='ready':
@@ -235,6 +234,8 @@ class TeleopController:
             raise ValueError("请先松开握持键、扳机，并让摇杆回中")
         if self.motor_response and np.max(abs(self.backend.servos.velocity))>.05:
             raise ValueError('舵机仍在减速，请保持松开，稍后再短按 A')
+        if self.physical and self.mode=='pose' and self.control_reference and self.control_reference.pending:
+            self.capture_upright(now)
         self.armed = True
         self._motion_epoch=getattr(self.backend,'motion_epoch',None)
         self.engaged = False
@@ -269,7 +270,6 @@ class TeleopController:
         self.control_reference.capture_hand(f.orientation,f.reference_space,f.space_epoch)
         self.orientation.set_alignment(self.control_reference.alignment())
         if self.pose_policy=='split_roll':self._configure_roll()
-        self.reason='竖直参考已保存；本次未授予手柄控制，也未执行电机使能。接管后松开 A，再短按 A 授权'
 
     def set_mode(self, mode):
         if self.physical and mode=='pose' and not callable(getattr(self.backend.kinematics,'ik_pose_step',None)):
@@ -336,10 +336,7 @@ class TeleopController:
             return
         if arm_edge and f.valid and f.visible and not self.armed:
             try:
-                self._refresh_control_reference()
-                if self.mode=='pose' and self.control_reference and self.control_reference.pending:
-                    self.capture_upright(now)
-                else:self.arm(now)
+                self.arm(now)
             except ValueError as exc:
                 self.reason = str(exc)
         if self.armed and not self.stopped and f.valid and f.visible and self.gripper_mode=='toggle':
